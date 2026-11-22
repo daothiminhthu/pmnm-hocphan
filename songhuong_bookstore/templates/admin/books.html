@@ -1,0 +1,53 @@
+{% extends 'admin/base_admin.html' %}
+{% from '_macros.html' import thumb, csrf %}
+{% block title %}Quản lý sách{% endblock %}
+{% block content %}
+<div class="admin-heading">
+  <div><span class="eyebrow">KHO SÁCH</span><h1>Sách ({{ pagination.total }})</h1><p>Quản lý đầu sách và tồn kho.</p></div>
+  <a class="btn btn-brand" href="{{ url_for('admin_book_form') }}">+ Thêm sách</a>
+</div>
+<form class="toolbar" method="get">
+  <input class="form-control" name="q" value="{{ q }}" placeholder="Tìm tên sách, tác giả...">
+  <select class="form-select" name="category"><option value="">Mọi danh mục</option>{% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if category_id == c.id }}>{{ c.name }}</option>{% endfor %}</select>
+  <select class="form-select" name="stock">
+    <option value="">Tồn kho</option>
+    <option value="available" {{ 'selected' if stock_filter == 'available' }}>Còn hàng</option>
+    <option value="low" {{ 'selected' if stock_filter == 'low' }}>Sắp hết (≤ {{ LOW_STOCK }})</option>
+    <option value="out" {{ 'selected' if stock_filter == 'out' }}>Hết hàng</option>
+  </select>
+  <button class="btn btn-brand">Lọc</button>
+</form>
+<div class="card-box flush">
+  <div class="table-responsive">
+    <table class="table table-admin">
+      <thead><tr><th>Tên sách / Tác giả</th><th>Danh mục</th><th class="num">Giá</th><th class="num">Tồn</th><th>Thao tác</th></tr></thead>
+      <tbody>
+        {% for b in pagination.items %}
+        <tr>
+          <td><div class="book-cell"><div class="mini-cover">{{ thumb(b) }}</div><div><strong>{{ b.title }}</strong><span class="sub">{{ b.author }}</span></div></div></td>
+          <td>{{ b.category.name }}</td>
+          <td class="num">{{ b.price|plain_money }}</td>
+          <td class="num"><span class="stock-num {{ 'out' if b.stock == 0 else 'low' if b.stock <= LOW_STOCK }}">{{ b.stock }}</span></td>
+          <td>
+            <div class="row-actions">
+              <a class="act" href="{{ url_for('admin_book_form', book_id=b.id) }}">Sửa</a>
+              <form method="post" action="{{ url_for('admin_book_delete', book_id=b.id) }}" onsubmit="return confirm('Xoá sách “{{ b.title }}”?')">
+                {{ csrf() }}<button class="act danger" {% if b.order_items %}disabled title="Sách đã có trong đơn hàng, không thể xoá"{% endif %}>Xoá</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}<tr><td colspan="5" class="text-center muted py-5">Không có sách phù hợp.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="pager">
+    <span>{% if pagination.total %}Hiển thị {{ pagination.first }} – {{ pagination.last }} / {{ pagination.total }} sách{% else %}Không có sách{% endif %}</span>
+    <div class="pages">
+      {% if pagination.has_prev %}<a href="{{ url_for('admin_books', page=pagination.prev_num, **args) }}">‹</a>{% endif %}
+      {% for p in pagination.iter_pages() %}{% if p %}{% if p == pagination.page %}<b>{{ p }}</b>{% else %}<a href="{{ url_for('admin_books', page=p, **args) }}">{{ p }}</a>{% endif %}{% else %}<span>…</span>{% endif %}{% endfor %}
+      {% if pagination.has_next %}<a href="{{ url_for('admin_books', page=pagination.next_num, **args) }}">›</a>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% from '_macros.html' import flashes %}
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Quản trị{% endblock %} · Sông Hương</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body class="admin-body">
+{% set ep = request.endpoint or '' %}
+<aside class="admin-sidebar">
+  <a class="brand" href="{{ url_for('admin_dashboard') }}"><span class="brand-mark">S</span><span>QUẢN TRỊ<small>NHÀ SÁCH</small></span></a>
+  <div class="side-label">MENU</div>
+  <a class="side-link {{ 'active' if ep == 'admin_dashboard' }}" href="{{ url_for('admin_dashboard') }}">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Tổng quan</a>
+  <a class="side-link {{ 'active' if ep in ('admin_books', 'admin_book_form') }}" href="{{ url_for('admin_books') }}">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Zm0 0A2 2 0 0 0 6 21h13"/></svg>Sách</a>
+  <a class="side-link {{ 'active' if ep.startswith('admin_categor') }}" href="{{ url_for('admin_categories') }}">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>Danh mục</a>
+  <a class="side-link {{ 'active' if ep in ('admin_orders', 'admin_order_detail') }}" href="{{ url_for('admin_orders') }}">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2Z"/><path d="M9 8h6M9 12h6"/></svg>Đơn hàng{% if admin_pending %}<b>{{ admin_pending }}</b>{% endif %}</a>
+  <div class="sidebar-bottom">
+    <a href="{{ url_for('books') }}">← Trang bán hàng</a>
+    <a href="{{ url_for('admin_logout') }}">Đăng xuất</a>
+  </div>
+</aside>
+<div class="admin-main">
+  <header class="admin-topbar"><span class="muted">Nhà sách Sông Hương / <strong style="color:var(--ink)">Quản trị</strong></span><div class="avatar">AD</div></header>
+  {{ flashes() }}
+  <div class="admin-content">{% block content %}{% endblock %}</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  setTimeout(() => document.querySelectorAll('.flash:not(.error)').forEach(el => el.remove()), 5000);
+  document.querySelectorAll('tr[data-href]').forEach(tr => tr.addEventListener('click', e => { if (!e.target.closest('a,button,form')) location.href = tr.dataset.href; }));
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

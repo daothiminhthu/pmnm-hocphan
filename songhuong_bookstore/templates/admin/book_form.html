@@ -1,0 +1,47 @@
+{% extends 'admin/base_admin.html' %}
+{% from '_macros.html' import field_errors %}
+{% block title %}{{ 'Sửa sách' if book else 'Thêm sách' }}{% endblock %}
+{% macro row(field, cls='col-md-6', required=False) %}
+<div class="{{ cls }}"><label for="{{ field.id }}" class="{{ 'req' if required }}">{{ field.label.text }}</label>{{ field(class=('form-select' if field.type == 'SelectField' else 'form-control') ~ (' is-invalid' if field.errors else '')) }}{{ field_errors(field) }}</div>
+{% endmacro %}
+{% block content %}
+<div class="crumb-admin"><a href="{{ url_for('admin_books') }}">Sách</a> › {{ 'Sửa' if book else 'Thêm sách' }}</div>
+<div class="admin-heading"><div><h1>{{ 'Sửa sách: ' ~ book.title if book else 'Thêm sách mới' }}</h1></div></div>
+<form method="post" enctype="multipart/form-data" class="card-box" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="edit-grid">
+    <div class="row g-3 align-content-start">
+      {{ row(form.title, 'col-12', True) }}
+      {{ row(form.author, required=True) }}
+      {{ row(form.category_id, required=True) }}
+      {{ row(form.publisher) }}
+      {{ row(form.year) }}
+      {{ row(form.price, required=True) }}
+      {{ row(form.stock, required=True) }}
+      <div class="col-12"><label for="description">Mô tả</label>{{ form.description(class='form-control', rows=6) }}{{ field_errors(form.description) }}</div>
+    </div>
+    <div>
+      <label>Ảnh bìa</label>
+      <div class="upload-box" id="preview">
+        {% if book and book.cover %}<img src="{{ url_for('static', filename='uploads/' + book.cover) }}" alt="Ảnh hiện tại">
+        {% else %}<div><span class="plus">＋</span><small>Chưa có ảnh</small></div>{% endif %}
+      </div>
+      {{ form.cover(class='form-control mt-3' ~ (' is-invalid' if form.cover.errors), accept='.jpg,.jpeg,.png,.webp') }}
+      <small class="hint">JPG, PNG, WEBP · tối đa 2 MB{% if book and book.cover %}<br>Không chọn: giữ ảnh cũ{% endif %}</small>
+      {{ field_errors(form.cover) }}
+    </div>
+  </div>
+  <div class="form-actions">
+    <a class="btn btn-ghost" href="{{ url_for('admin_books') }}">Huỷ</a>
+    <button class="btn btn-brand px-4">Lưu</button>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.getElementById('cover').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (file) document.getElementById('preview').innerHTML = '<img alt="Xem trước" src="' + URL.createObjectURL(file) + '">';
+  });
+</script>
+{% endblock %}

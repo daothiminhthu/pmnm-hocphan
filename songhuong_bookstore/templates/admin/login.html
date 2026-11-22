@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block title %}Đăng nhập quản trị · Sông Hương{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <span class="eyebrow">KHU VỰC QUẢN TRỊ</span>
+  <h1>Đăng nhập</h1>
+  <form method="post">
+    {{ csrf() }}
+    <label for="username">Tên đăng nhập</label>
+    <input id="username" class="form-control mb-3" name="username" required autofocus>
+    <label for="password">Mật khẩu</label>
+    <input id="password" class="form-control" type="password" name="password" required>
+    <button class="btn btn-brand w-100 mt-4 py-3">Đăng nhập</button>
+  </form>
+</div>
+{% endblock %}

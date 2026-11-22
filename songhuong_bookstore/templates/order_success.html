@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Đặt hàng thành công · Sông Hương{% endblock %}
+{% block content %}
+<div class="success">
+  <div class="success-icon">✓</div>
+  <span class="eyebrow">ĐẶT HÀNG THÀNH CÔNG</span>
+  <h1>Cảm ơn bạn đã<br><em>chọn Sông Hương.</em></h1>
+  <p class="muted">Đơn hàng <strong>#{{ order.id }}</strong> đã được ghi nhận, chúng tôi sẽ sớm liên hệ để xác nhận.</p>
+  <div class="success-grid">
+    <div><span>Người nhận</span><strong>{{ order.customer_name }}</strong></div>
+    <div><span>Trạng thái</span><strong>{{ order.status }}</strong></div>
+    <div><span>Tổng thanh toán</span><strong>{{ order.total|money }}</strong></div>
+  </div>
+  <a class="btn btn-brand px-4" href="{{ url_for('books') }}">Tiếp tục mua sách</a>
+</div>
+{% endblock %}

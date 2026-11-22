@@ -1,0 +1,39 @@
+{% extends 'admin/base_admin.html' %}
+{% from '_macros.html' import csrf, field_errors %}
+{% block title %}Danh mục sách{% endblock %}
+{% block content %}
+<div class="admin-heading"><div><span class="eyebrow">PHÂN LOẠI</span><h1>Danh mục sách ({{ categories|length }})</h1><p>Bấm vào tên danh mục để xem các sách thuộc danh mục.</p></div></div>
+<div class="panels even">
+  <section class="card-box flush">
+    <div class="table-responsive">
+      <table class="table table-admin">
+        <thead><tr><th>Tên danh mục</th><th>Số sách</th><th>Thao tác</th></tr></thead>
+        <tbody>
+          {% for c, count in categories %}
+          <tr {% if editing and editing.id == c.id %}style="background:var(--green-soft)"{% endif %}>
+            <td><a class="cat-row-name" href="{{ url_for('admin_books', category=c.id) }}">{{ c.name }}</a>{% if c.description %}<span class="sub">{{ c.description }}</span>{% endif %}</td>
+            <td><span class="cat-count">{{ count }}</span></td>
+            <td><div class="row-actions">
+              <a class="act" href="{{ url_for('admin_category_edit', category_id=c.id) }}">Sửa</a>
+              <form method="post" action="{{ url_for('admin_category_delete', category_id=c.id) }}" onsubmit="return confirm('Xoá danh mục “{{ c.name }}”?')">{{ csrf() }}<button class="act danger">Xoá</button></form>
+            </div></td>
+          </tr>
+          {% else %}<tr><td colspan="3" class="text-center muted py-5">Chưa có danh mục.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="card-box">
+    <div class="card-head"><h3>{{ 'Sửa danh mục' if editing else 'Thêm danh mục' }}</h3></div>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <label class="req" for="name">Tên</label>
+      {{ form.name(class='form-control' ~ (' is-invalid' if form.name.errors), placeholder='Ví dụ: Trí tuệ nhân tạo') }}{{ field_errors(form.name) }}
+      <label class="mt-3" for="description">Mô tả</label>
+      {{ form.description(class='form-control', rows=4) }}{{ field_errors(form.description) }}
+      <button class="btn btn-brand w-100 mt-4">{{ 'Cập nhật' if editing else '+ Thêm' }}</button>
+      {% if editing %}<a class="btn btn-ghost w-100 mt-2" href="{{ url_for('admin_categories') }}">Huỷ</a>{% endif %}
+    </form>
+  </section>
+</div>
+{% endblock %}

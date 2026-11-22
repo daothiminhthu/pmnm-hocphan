@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+bookstore.db
+.venv/
+.env
+static/uploads/*
+!static/uploads/.gitkeep

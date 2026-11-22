@@ -1,0 +1,20 @@
+{% macro cover(book, tone=0) %}
+{% if book.cover %}<img src="{{ url_for('static', filename='uploads/' + book.cover) }}" alt="{{ book.title }}" loading="lazy">
+{% else %}<div class="cover-fallback tone-{{ tone % 6 }}"><span>{{ book.category.name|upper }}</span><strong>{{ book.title }}</strong><small>{{ book.author }}</small></div>{% endif %}
+{% endmacro %}
+
+{% macro thumb(book) %}
+{% if book.cover %}<img src="{{ url_for('static', filename='uploads/' + book.cover) }}" alt="">
+{% else %}<div class="cover-fallback tone-{{ book.id % 6 }}">{{ book.title[:1] }}</div>{% endif %}
+{% endmacro %}
+
+{% macro flashes() %}
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}
+<div class="flash-stack">{% for category, message in messages %}
+<div class="flash {{ 'error' if category == 'error' else '' }}" role="alert"><span class="flash-icon">{{ '!' if category == 'error' else '✓' }}</span><div>{{ message }}</div><button type="button" aria-label="Đóng" onclick="this.parentElement.remove()">×</button></div>
+{% endfor %}</div>{% endif %}{% endwith %}
+{% endmacro %}
+
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro field_errors(field) %}{% for e in field.errors %}<small class="field-error">{{ e }}</small>{% endfor %}{% endmacro %}

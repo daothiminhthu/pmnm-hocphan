@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field_errors %}
+{% block title %}Thông tin khách hàng · Sông Hương{% endblock %}
+{% block content %}
+<div class="section-head" style="margin-top:0"><div><span class="eyebrow">BƯỚC CUỐI CÙNG</span><h1>Thông tin khách hàng</h1></div></div>
+<form method="post" class="checkout-layout" novalidate>
+  {{ form.hidden_tag() }}
+  <section class="panel form-card">
+    <h3>Thông tin giao hàng</h3>
+    <div class="row g-3">
+      <div class="col-12"><label class="req" for="customer_name">Họ tên</label>{{ form.customer_name(class='form-control' ~ (' is-invalid' if form.customer_name.errors), placeholder='Nguyễn Văn An') }}{{ field_errors(form.customer_name) }}</div>
+      <div class="col-md-6"><label class="req" for="phone">Số điện thoại</label>{{ form.phone(class='form-control' ~ (' is-invalid' if form.phone.errors), placeholder='0912345678', inputmode='numeric') }}{% if not form.phone.errors %}<small class="hint">10 chữ số, bắt đầu bằng 0.</small>{% endif %}{{ field_errors(form.phone) }}</div>
+      <div class="col-md-6"><label for="email">Email</label>{{ form.email(class='form-control' ~ (' is-invalid' if form.email.errors), placeholder='ban@example.com') }}{{ field_errors(form.email) }}</div>
+      <div class="col-12"><label class="req" for="address">Địa chỉ giao hàng</label>{{ form.address(class='form-control' ~ (' is-invalid' if form.address.errors), placeholder='Số nhà, đường, phường/xã, tỉnh/thành phố') }}{{ field_errors(form.address) }}</div>
+      <div class="col-12"><label for="note">Ghi chú</label>{{ form.note(class='form-control', rows='3', placeholder='Lưu ý khi giao hàng (không bắt buộc)') }}{{ field_errors(form.note) }}</div>
+    </div>
+    <h3 class="mt-4">Thanh toán <span class="text-danger">*</span></h3>
+    <div class="pay-options">
+      {% for value, label in form.payment.choices %}
+      <label class="pay-option"><input type="radio" name="payment" value="{{ value }}" {{ 'checked' if form.payment.data == value }}>{{ label }}</label>
+      {% endfor %}
+    </div>
+    {{ field_errors(form.payment) }}
+    <div class="d-flex gap-3 align-items-center mt-4">
+      <button class="btn btn-brand px-4 py-3">Xác nhận đặt hàng</button>
+      <a class="link-arrow" href="{{ url_for('cart') }}">← Quay lại giỏ hàng</a>
+    </div>
+  </section>
+  <aside class="panel summary">
+    <span class="eyebrow">ĐƠN HÀNG CỦA BẠN</span>
+    <h3>Chi tiết đơn hàng</h3>
+    {% for row in rows %}<div class="order-line"><span>{{ row.book.title }} <small>× {{ row.quantity }}</small></span><strong>{{ row.line_total|money }}</strong></div>{% endfor %}
+    <div class="sum-line mt-2"><span>Tạm tính</span><strong>{{ subtotal|money }}</strong></div>
+    <div class="sum-line"><span>Phí giao hàng</span><strong>{{ 'Miễn phí' if shipping == 0 else shipping|money }}</strong></div>
+    <p class="free-note">Miễn phí khi tạm tính từ 200.000 đ</p>
+    <div class="sum-total"><span>Tổng thanh toán</span><strong>{{ total|money }}</strong></div>
+  </aside>
+</form>
+{% endblock %}

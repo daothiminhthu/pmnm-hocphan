@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import thumb, csrf %}
+{% block title %}Giỏ hàng · Sông Hương{% endblock %}
+{% block content %}
+<div class="section-head" style="margin-top:0">
+  <div><span class="eyebrow">ĐƠN HÀNG CỦA BẠN</span><h1>Giỏ hàng{% if rows %} ({{ rows|length }} đầu sách){% endif %}</h1></div>
+</div>
+{% if rows %}
+<div class="cart-layout">
+  <div class="panel">
+    <div class="cart-head"><span></span><span>Sách</span><span>Đơn giá</span><span>Số lượng</span><span>Thành tiền</span><span></span></div>
+    {% for row in rows %}
+    {% set b = row.book %}
+    <div class="cart-row">
+      <a class="thumb" href="{{ url_for('book_detail', book_id=b.id) }}">{{ thumb(b) }}</a>
+      <div class="cart-book">
+        <a href="{{ url_for('book_detail', book_id=b.id) }}">{{ b.title }}</a>
+        <small>{{ b.author }}</small>
+        {% if row.quantity > b.stock %}<span class="cart-warn">Chỉ còn {{ b.stock }} cuốn trong kho</span>{% endif %}
+      </div>
+      <span>{{ b.price|money }}</span>
+      <form class="qty-form" method="post" action="{{ url_for('cart_update', book_id=b.id) }}">
+        {{ csrf() }}
+        <button name="quantity" value="{{ row.quantity - 1 }}" aria-label="Giảm">−</button>
+        <span>{{ row.quantity }}</span>
+        <button name="quantity" value="{{ row.quantity + 1 }}" aria-label="Tăng" {{ 'disabled' if row.quantity >= b.stock }}>+</button>
+      </form>
+      <strong class="line-total">{{ row.line_total|money }}</strong>
+      <form method="post" action="{{ url_for('cart_remove', book_id=b.id) }}">{{ csrf() }}<button class="icon-btn" title="Xoá" aria-label="Xoá">✕</button></form>
+    </div>
+    {% endfor %}
+    <div class="cart-actions">
+      <a class="link-arrow" href="{{ url_for('books') }}">← Tiếp tục mua sách</a>
+      <form method="post" action="{{ url_for('cart_clear') }}" onsubmit="return confirm('Bạn có chắc muốn xoá toàn bộ giỏ hàng?')">{{ csrf() }}<button class="text-danger-link">Xoá giỏ hàng</button></form>
+    </div>
+  </div>
+  <aside class="panel summary">
+    <span class="eyebrow">TÓM TẮT</span>
+    <h3>Tổng cộng</h3>
+    <div class="sum-line"><span>Số lượng</span><strong>{{ cart_count }} cuốn</strong></div>
+    <div class="sum-total"><span>Tổng cộng</span><strong>{{ subtotal|money }}</strong></div>
+    <p class="free-note">Phí giao hàng được tính ở bước tiếp theo — miễn phí từ 200.000 đ.</p>
+    <a class="btn btn-brand w-100 mt-3 py-3" href="{{ url_for('checkout') }}">Đặt hàng →</a>
+  </aside>
+</div>
+{% else %}
+<div class="empty-state"><div class="icon">🛒</div><h2>Giỏ hàng trống</h2><p>Hành trình tri thức của bạn đang chờ một cuốn sách để bắt đầu.</p><a class="btn btn-brand" href="{{ url_for('books') }}">← Về danh sách sách</a></div>
+{% endif %}
+{% endblock %}

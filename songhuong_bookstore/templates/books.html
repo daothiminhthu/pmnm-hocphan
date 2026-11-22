@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import cover, csrf %}
+{% block title %}Danh sách sách · Sông Hương{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <span class="eyebrow">KHÔNG GIAN TRI THỨC</span>
+    <h1>Mỗi cuốn sách,<br><em>một chân trời mới.</em></h1>
+    <p>Giáo trình và sách chuyên ngành công nghệ thông tin được tuyển chọn cho hành trình học tập của bạn.</p>
+    <a class="btn btn-cream" href="#catalog">Khám phá ngay →</a>
+  </div>
+  <div class="hero-art"><div class="sun"></div><div class="shelf-book b1"></div><div class="shelf-book b2"></div><div class="shelf-book b3"></div></div>
+</section>
+
+<div class="section-head" id="catalog">
+  <div><span class="eyebrow">BỘ SƯU TẬP</span><h2>Chọn cuốn sách tiếp theo</h2></div>
+  <span class="muted">{{ books|length }} đầu sách</span>
+</div>
+
+<form class="filter-bar" method="get">
+  <div class="search-box">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input class="form-control" name="q" value="{{ q }}" placeholder="Tìm tên sách, tác giả...">
+  </div>
+  <select name="category" class="form-select">
+    <option value="">Mọi danh mục</option>
+    {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if category_id == c.id }}>{{ c.name }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-brand">Lọc</button>
+</form>
+
+<div class="row g-4">
+  {% for book in books %}
+  <div class="col-12 col-sm-6 col-lg-4">
+    <article class="book-card">
+      <a class="cover" href="{{ url_for('book_detail', book_id=book.id) }}">{{ cover(book, loop.index0) }}</a>
+      <div class="book-body">
+        <div class="book-meta">
+          <span class="chip">{{ book.category.name }}</span>
+          <span class="stock {{ 'out' if book.stock == 0 else 'low' if book.stock <= LOW_STOCK }}">{{ 'Hết hàng' if book.stock == 0 else 'Còn ' ~ book.stock }}</span>
+        </div>
+        <h3><a href="{{ url_for('book_detail', book_id=book.id) }}">{{ book.title }}</a></h3>
+        <p class="book-author">{{ book.author }}</p>
+        <div class="book-foot">
+          <span class="price">{{ book.price|money }}</span>
+          {% if book.stock > 0 %}
+          <form method="post" action="{{ url_for('cart_add', book_id=book.id) }}">{{ csrf() }}<button class="btn-add">+ Thêm vào giỏ</button></form>
+          {% else %}<button class="btn-add" disabled>Hết hàng</button>{% endif %}
+        </div>
+      </div>
+    </article>
+  </div>
+  {% else %}
+  <div class="col-12"><div class="empty-state"><div class="icon">🔎</div><h3>Không tìm thấy sách phù hợp</h3><p>Hãy thử từ khoá hoặc danh mục khác.</p><a class="btn btn-brand" href="{{ url_for('books') }}">Xoá bộ lọc</a></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

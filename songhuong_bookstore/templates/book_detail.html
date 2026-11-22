@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import cover, csrf %}
+{% block title %}{{ book.title }} · Sông Hương{% endblock %}
+{% block content %}
+<nav class="crumbs"><a href="{{ url_for('books') }}">Sách</a><span>›</span><a href="{{ url_for('books', category=book.category_id) }}">{{ book.category.name }}</a><span>›</span><span>{{ book.title }}</span></nav>
+<div class="detail">
+  <div class="cover">{{ cover(book, book.id) }}</div>
+  <div>
+    <span class="eyebrow">{{ book.category.name }}</span>
+    <h1>{{ book.title }}</h1>
+    <p class="by">Tác giả: <strong>{{ book.author }}</strong>{% if book.publisher or book.year %} · {{ book.publisher }}{{ ', ' if book.publisher and book.year }}{{ book.year or '' }}{% endif %}</p>
+    <span class="price">{{ book.price|money }}</span>
+    <div class="facts">
+      <div><small>DANH MỤC</small><strong>{{ book.category.name }}</strong></div>
+      <div><small>NHÀ XUẤT BẢN</small><strong>{{ book.publisher or 'Đang cập nhật' }}</strong></div>
+      <div><small>TỒN KHO</small><strong class="stock {{ 'out' if book.stock == 0 }}">{{ '● Còn ' ~ book.stock ~ ' cuốn' if book.stock else 'Hết hàng' }}</strong></div>
+    </div>
+    <p class="description">{{ book.description or 'Thông tin mô tả đang được cập nhật.' }}</p>
+    {% if max_add > 0 %}
+    <form method="post" action="{{ url_for('cart_add', book_id=book.id) }}">
+      {{ csrf() }}
+      <div class="add-row">
+        <div class="stepper">
+          <button type="button" data-step="-1" aria-label="Giảm">−</button>
+          <input id="qty" name="quantity" type="number" value="1" min="1" max="{{ max_add }}">
+          <button type="button" data-step="1" aria-label="Tăng">+</button>
+        </div>
+        <button class="btn btn-brand flex-grow-1 py-3">🛒 Thêm vào giỏ hàng</button>
+      </div>
+      <p class="max-note">Tối đa {{ max_add }}{% if in_cart %} (đã có {{ in_cart }} trong giỏ){% endif %}</p>
+    </form>
+    {% elif book.stock > 0 %}
+    <button class="btn btn-brand w-100 py-3" disabled>Đã thêm tối đa số lượng còn lại</button>
+    <p class="max-note">Bạn đã có {{ in_cart }} cuốn trong giỏ — <a class="link-arrow" href="{{ url_for('cart') }}">xem giỏ hàng</a></p>
+    {% else %}
+    <button class="btn btn-brand w-100 py-3" disabled>Hết hàng</button>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const qty = document.getElementById('qty');
+  document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+    if (!qty) return;
+    qty.value = Math.max(1, Math.min(Number(qty.max), (Number(qty.value) || 1) + Number(b.dataset.step)));
+  }));
+</script>
+{% endblock %}
